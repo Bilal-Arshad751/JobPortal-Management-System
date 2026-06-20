@@ -1,0 +1,78 @@
+﻿@{
+    ViewData["Title"] = "Home - Job Portal";
+}
+
+<section class="hero-section bg-primary text-white text-center py-5 mb-5">
+    <div class="container">
+        <h1 class="display-4">Find Your Dream Job</h1>
+        <p class="lead">Thousands of jobs waiting for you</p>
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8">
+                <form asp-action="Jobs" asp-controller="Home" method="get" class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" name="searchTerm" class="form-control form-control-lg" placeholder="Job title, keywords..." />
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-light btn-lg w-100">Search Jobs</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="row">
+        <!-- ✅ Recent Jobs Section -->
+        <div class="col-md-8">
+            <h3>Recent Jobs</h3>
+            <div class="row">
+                @if (ViewBag.RecentJobs != null)
+                {
+                    @foreach (var job in ViewBag.RecentJobs)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <!-- ✅ YEH LINK SAHI HAI -->
+                                        <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id" class="text-decoration-none">
+                                            @job.Title
+                                        </a>
+                                    </h5>
+                                    <p class="card-text text-muted">
+                                        <i class="bi bi-building"></i> @job.CompanyName<br />
+                                        <i class="bi bi-geo-alt"></i> @job.Location<br />
+                                        <i class="bi bi-cash"></i> @job.SalaryRange
+                                    </p>
+                                    <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id" class="btn btn-primary btn-sm">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Top Categories</h4>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Categories != null)
+                    {
+                        @foreach (var category in ViewBag.Categories)
+                        {
+                            <a asp-action="Jobs" asp-route-categoryId="@category.Id" class="btn btn-outline-primary m-1">
+                                <i class="@category.Icon"></i> @category.Name
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+﻿@model JobPortal.Domain.Entities.Employer
+
+@{
+    ViewData["Title"] = "Company Profile";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-building"></i> Company Profile</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model != null)
+                    {
+                        <div class="text-center mb-4">
+                            @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+                            {
+                                <img src="@Model.CompanyLogo" alt="@Model.CompanyName"
+                                     style="width: 100px; height: 100px; object-fit: contain;" />
+                            }
+                            else
+                            {
+                                <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center"
+                                     style="width: 100px; height: 100px;">
+                                    <i class="bi bi-building display-1 text-secondary"></i>
+                                </div>
+                            }
+                            <h3 class="mt-2">@Model.CompanyName</h3>
+                            @if (Model.IsVerified)
+                            {
+                                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Verified</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">Pending Verification</span>
+                            }
+                        </div>
+
+                        <hr />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong><i class="bi bi-building"></i> Company Name:</strong> @Model.CompanyName</p>
+                                <p><strong><i class="bi bi-tag"></i> Industry:</strong> @Model.Industry</p>
+                                <p><strong><i class="bi bi-telephone"></i> Phone:</strong> @Model.PhoneNumber</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p>
+                                    <strong><i class="bi bi-globe"></i> Website:</strong>
+                                    @if (!string.IsNullOrEmpty(Model.CompanyWebsite))
+                                    {
+                                        <a href="@Model.CompanyWebsite" target="_blank">@Model.CompanyWebsite</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Not provided</span>
+                                    }
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-geo-alt"></i> Headquarters:</strong>
+                                    @(Model.Headquarters ?? "Not provided")
+                                </p>
+                                <p>
+                                    <strong><i class="bi bi-people"></i> Company Size:</strong>
+                                    @(Model.CompanySize ?? "Not specified")
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong><i class="bi bi-info-circle"></i> Description:</strong>
+                            <p>@Model.CompanyDescription</p>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Profile update feature coming soon!
+                        </div>
+
+                        <a asp-action="Dashboard" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-exclamation-triangle display-1 text-warning"></i>
+                            <h4>Profile Not Found</h4>
+                            <p class="text-muted">Please contact support.</p>
+                            <a asp-action="Dashboard" class="btn btn-primary">Go to Dashboard</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

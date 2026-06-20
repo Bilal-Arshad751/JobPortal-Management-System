@@ -1,0 +1,72 @@
+﻿@model JobPortal.Domain.Entities.Category
+
+@{
+    ViewData["Title"] = "Create Category";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Create New Category</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="CreateCategory" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label">Category Name <span class="text-danger">*</span></label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g., Information Technology" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Icon" class="form-label">Icon</label>
+                            <div class="input-group">
+                                <input asp-for="Icon" class="form-control" placeholder="e.g., bi bi-code-slash" />
+                                <button type="button" class="btn btn-outline-secondary" id="iconPreview">
+                                    <i class="bi bi-code-slash"></i> Preview
+                                </button>
+                            </div>
+                            <small class="text-muted">Use Bootstrap Icons: <a href="https://icons.getbootstrap.com/" target="_blank">Browse Icons</a></small>
+                            <span asp-validation-for="Icon" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"
+                                      placeholder="Brief description of the category"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Categories" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Create Category
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Icon preview
+            $('#iconPreview').click(function() {
+                var icon = $('#Icon').val() || 'bi bi-code-slash';
+                $(this).html('<i class="' + icon + '"></i> Preview');
+            });
+
+            // Live preview
+            $('#Icon').on('input', function() {
+                var icon = $(this).val() || 'bi bi-code-slash';
+                $('#iconPreview').html('<i class="' + icon + '"></i> Preview');
+            });
+        });
+    </script>
+}

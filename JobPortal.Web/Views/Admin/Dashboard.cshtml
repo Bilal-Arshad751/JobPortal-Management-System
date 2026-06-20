@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Users</h6>
+                            <h2 class="mb-0">@ViewBag.TotalUsers</h2>
+                        </div>
+                        <i class="bi bi-people display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Employers</h6>
+                            <h2 class="mb-0">@ViewBag.TotalEmployers</h2>
+                        </div>
+                        <i class="bi bi-building display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Candidates</h6>
+                            <h2 class="mb-0">@ViewBag.TotalCandidates</h2>
+                        </div>
+                        <i class="bi bi-person display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Jobs</h6>
+                            <h2 class="mb-0">@ViewBag.TotalJobs</h2>
+                        </div>
+                        <i class="bi bi-briefcase display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-danger text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Pending Jobs</h6>
+                            <h2 class="mb-0">@ViewBag.PendingJobs</h2>
+                        </div>
+                        <i class="bi bi-clock-history display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Categories</h6>
+                            <h2 class="mb-0">@ViewBag.TotalCategories</h2>
+                        </div>
+                        <i class="bi bi-tags display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark text-white shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title">Total Applications</h6>
+                            <h2 class="mb-0">@ViewBag.TotalApplications</h2>
+                        </div>
+                        <i class="bi bi-file-earmark-text display-4 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Pending Jobs</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.PendingJobs > 0)
+                    {
+                        <p>@ViewBag.PendingJobs jobs waiting for approval.</p>
+                        <a asp-action="PendingJobs" class="btn btn-warning">
+                            <i class="bi bi-eye"></i> Review Jobs
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-success"><i class="bi bi-check-circle"></i> No pending jobs!</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-people"></i> Recent Users</h5>
+                </div>
+                <div class="card-body">
+                    <p>Manage all users, roles, and permissions.</p>
+                    <a asp-action="Users" class="btn btn-primary">
+                        <i class="bi bi-person-gear"></i> Manage Users
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

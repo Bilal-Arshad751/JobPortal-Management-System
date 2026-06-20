@@ -1,0 +1,247 @@
+﻿@model JobPortal.Domain.Entities.Candidate
+
+@{
+    ViewData["Title"] = "My Profile";
+    var user = ViewBag.User as ApplicationUser;
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="bi bi-person-circle"></i> My Profile</h4>
+                    <button class="btn btn-light btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#editProfileForm">
+                        <i class="bi bi-pencil"></i> Edit Profile
+                    </button>
+                </div>
+                <div class="card-body">
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <!-- Edit Profile Form -->
+                    <div class="collapse @(ViewBag.ShowEditForm == true ? "show" : "")" id="editProfileForm">
+                        <div class="card card-body bg-light mb-4">
+                            <h5><i class="bi bi-pencil"></i> Edit Profile</h5>
+                            <form asp-controller="Candidate" asp-action="UpdateProfile" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Skills</label>
+                                        <input type="text" name="Skills" class="form-control" value="@Model?.Skills" placeholder="e.g., C#, ASP.NET, SQL" />
+                                        <small class="text-muted">Separate skills with commas</small>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Current Location</label>
+                                        <input type="text" name="CurrentLocation" class="form-control" value="@Model?.CurrentLocation" placeholder="e.g., Islamabad, Pakistan" />
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Education</label>
+                                        <textarea name="Education" class="form-control" rows="2">@Model?.Education</textarea>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Experience</label>
+                                        <textarea name="Experience" class="form-control" rows="2">@Model?.Experience</textarea>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">LinkedIn Profile</label>
+                                        <input type="url" name="LinkedInProfile" class="form-control" value="@Model?.LinkedInProfile" placeholder="https://linkedin.com/in/username" />
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">GitHub Profile</label>
+                                        <input type="url" name="GitHubProfile" class="form-control" value="@Model?.GitHubProfile" placeholder="https://github.com/username" />
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Save Changes</button>
+                                <button type="button" class="btn btn-secondary" data-bs-toggle="collapse" data-bs-target="#editProfileForm">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Profile Display -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 text-center">
+                            @if (!string.IsNullOrEmpty(user?.ProfilePicture))
+                            {
+                                <img src="@user.ProfilePicture" class="rounded-circle img-fluid" style="width: 120px; height: 120px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; font-size: 48px;">
+                                    @user?.FullName?[0]
+                                </div>
+                            }
+                            <h5 class="mt-2">@user?.FullName</h5>
+                            <p class="text-muted">@user?.Email</p>
+                            <span class="badge bg-info">@user?.UserType</span>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>First Name:</strong> @user?.FirstName</p>
+                                    <p><strong>Last Name:</strong> @user?.LastName</p>
+                                    <p><strong>Email:</strong> @user?.Email</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Member Since:</strong> @user?.CreatedAt.ToString("MMM dd, yyyy")</p>
+                                    <p><strong>Location:</strong> @(Model?.CurrentLocation ?? "Not specified")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Skills, Education, Experience -->
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h5><i class="bi bi-tools"></i> Skills</h5>
+                            @if (!string.IsNullOrEmpty(Model?.Skills))
+                            {
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var skill in Model.Skills.Split(','))
+                                    {
+                                        <span class="badge bg-primary">@skill.Trim()</span>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No skills added yet.</p>
+                            }
+                        </div>
+                        <div class="col-md-4">
+                            <h5><i class="bi bi-mortarboard"></i> Education</h5>
+                            @if (!string.IsNullOrEmpty(Model?.Education))
+                            {
+                                <p>@Model.Education</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No education details added.</p>
+                            }
+                        </div>
+                        <div class="col-md-4">
+                            <h5><i class="bi bi-briefcase"></i> Experience</h5>
+                            @if (!string.IsNullOrEmpty(Model?.Experience))
+                            {
+                                <p>@Model.Experience</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted">No experience details added.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-link"></i> Social Links</h5>
+                            @if (!string.IsNullOrEmpty(Model?.LinkedInProfile))
+                            {
+                                <a href="@Model.LinkedInProfile" target="_blank" class="btn btn-outline-primary btn-sm"><i class="bi bi-linkedin"></i> LinkedIn</a>
+                            }
+                            @if (!string.IsNullOrEmpty(Model?.GitHubProfile))
+                            {
+                                <a href="@Model.GitHubProfile" target="_blank" class="btn btn-outline-dark btn-sm"><i class="bi bi-github"></i> GitHub</a>
+                            }
+                            @if (string.IsNullOrEmpty(Model?.LinkedInProfile) && string.IsNullOrEmpty(Model?.GitHubProfile))
+                            {
+                                <span class="text-muted">No links added.</span>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Resume Upload -->
+                    <div class="mb-4">
+                        <h5><i class="bi bi-file-earmark-pdf"></i> Resume</h5>
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                @if (!string.IsNullOrEmpty(Model?.ResumeUrl))
+                                {
+                                    <div class="alert alert-success">
+                                        <i class="bi bi-check-circle"></i>
+                                        <strong>Resume uploaded:</strong>
+                                        <a href="@Model.ResumeUrl" target="_blank"><i class="bi bi-file-earmark-pdf"></i> View Resume</a>
+                                        <br />
+                                        <small class="text-muted">Uploaded on: @Model.UpdatedAt?.ToString("MMM dd, yyyy")</small>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                        <strong>No resume uploaded yet.</strong>
+                                        Please upload your resume to apply for jobs.
+                                    </div>
+                                }
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                                    <i class="bi bi-cloud-upload"></i>
+                                    @(string.IsNullOrEmpty(Model?.ResumeUrl) ? "Upload Resume" : "Update Resume")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="mt-4">
+                        <a asp-controller="Candidate" asp-action="MyApplications" class="btn btn-outline-primary">
+                            <i class="bi bi-briefcase"></i> My Applications
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-house"></i> Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Resume Modal -->
+<div class="modal fade" id="uploadResumeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-cloud-upload"></i> Upload Resume</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-controller="Candidate" asp-action="UploadResume" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Resume File</label>
+                        <input type="file" name="resumeFile" class="form-control" accept=".pdf,.doc,.docx" required />
+                        <small class="text-muted">Supported formats: PDF, DOC, DOCX (Max 5MB)</small>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Your resume will be shared with employers when you apply for jobs.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-cloud-upload"></i> Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

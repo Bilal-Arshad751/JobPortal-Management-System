@@ -1,0 +1,196 @@
+﻿@model JobPortal.Application.DTOs.Job.JobResponseDto
+
+@{
+    ViewData["Title"] = Model?.Title ?? "Job Details";
+}
+
+@if (Model == null)
+{
+    <div class="alert alert-danger">Job not found</div>
+    <a asp-controller="Home" asp-action="Jobs" class="btn btn-primary">Back to Jobs</a>
+}
+else
+{
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Breadcrumb -->
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Home</a></li>
+                        <li class="breadcrumb-item"><a asp-action="Jobs">Jobs</a></li>
+                        <li class="breadcrumb-item active">@Model.Title</li>
+                    </ol>
+                </nav>
+
+                <!-- Job Details Card -->
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h2 class="card-title">@Model.Title</h2>
+                                <p class="text-muted">
+                                    <i class="bi bi-building"></i> @Model.CompanyName
+                                </p>
+                            </div>
+                            @if (Model.IsApproved)
+                            {
+                                <span class="badge bg-success">Verified</span>
+                            }
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <p><i class="bi bi-geo-alt"></i> <strong>Location:</strong> @Model.Location</p>
+                                <p><i class="bi bi-briefcase"></i> <strong>Job Type:</strong> @Model.JobType</p>
+                                <p><i class="bi bi-bar-chart"></i> <strong>Experience:</strong> @Model.ExperienceLevel</p>
+                            </div>
+                            <div class="col-md-6">
+                                @if (!string.IsNullOrEmpty(Model.SalaryRange))
+                                {
+                                    <p><i class="bi bi-cash"></i> <strong>Salary:</strong> @Model.SalaryRange</p>
+                                }
+                                <p><i class="bi bi-clock"></i> <strong>Posted:</strong> @Model.CreatedAt.ToString("MMM dd, yyyy")</p>
+                                <p><i class="bi bi-calendar"></i> <strong>Deadline:</strong> @Model.Deadline.ToString("MMM dd, yyyy")</p>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <h5>Job Description</h5>
+                        <p>@Model.Description</p>
+
+                        <h5>Requirements</h5>
+                        <p>@Model.Requirements</p>
+
+                        <!-- ✅ Apply Section -->
+                        <div class="mt-4">
+                            @if (User.Identity.IsAuthenticated && User.IsInRole("Candidate"))
+                            {
+                                if (ViewBag.HasApplied == true)
+                                {
+                                    <div class="alert alert-success">
+                                        <i class="bi bi-check-circle"></i> You have already applied for this position.
+                                    </div>
+                                }
+                                else if (Model.Deadline < DateTime.UtcNow)
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Application deadline has passed.
+                                    </div>
+                                }
+                                else if (ViewBag.HasResume == false)
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Please upload your resume before applying.
+                                        <a asp-controller="Candidate" asp-action="Profile" class="alert-link">Upload Resume</a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-success btn-lg" data-bs-toggle="modal" data-bs-target="#applyModal">
+                                        <i class="bi bi-send"></i> Apply Now
+                                    </button>
+                                }
+                            }
+                            else if (!User.Identity.IsAuthenticated)
+                            {
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle"></i> Please <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">login</a> or <a asp-controller="Account" asp-action="Register">register</a> as a candidate to apply.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Job Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Category:</strong> @Model.CategoryName</p>
+                        <p><strong>Company:</strong> @Model.CompanyName</p>
+                        <p><strong>Views:</strong> @Model.Views</p>
+                        <p><strong>Applications:</strong> @Model.ApplicationsCount</p>
+                        <p>
+                            <strong>Status:</strong>
+                            @if (Model.IsApproved && Model.Deadline > DateTime.UtcNow)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else if (Model.IsApproved && Model.Deadline <= DateTime.UtcNow)
+                            {
+                                <span class="badge bg-danger">Expired</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">Pending</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+
+                @if (User.Identity.IsAuthenticated && User.IsInRole("Employer"))
+                {
+                    <div class="card shadow-sm mt-3">
+                        <div class="card-body text-center">
+                            <p class="text-muted">Are you the employer?</p>
+                            <a asp-controller="Employer" asp-action="Dashboard" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-speedometer2"></i> Go to Dashboard
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ Apply Modal -->
+    @if (User.Identity.IsAuthenticated && User.IsInRole("Candidate") && ViewBag.HasApplied != true && Model.Deadline >= DateTime.UtcNow)
+    {
+        <div class="modal fade" id="applyModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">
+                            <i class="bi bi-send"></i> Apply for @Model.Title
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form asp-controller="Job" asp-action="Apply" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="JobId" value="@Model.Id" />
+
+                            <div class="mb-3">
+                                <label class="form-label">Cover Letter</label>
+                                <textarea name="CoverLetter" class="form-control" rows="5" placeholder="Write a brief cover letter..."></textarea>
+                                <small class="text-muted">Optional but recommended</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Expected Salary</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">PKR</span>
+                                    <input type="number" name="ExpectedSalary" class="form-control" placeholder="Enter expected salary" value="0" min="0" />
+                                </div>
+                                <small class="text-muted">Enter 0 if not specified</small>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Your resume will be shared with the employer.
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-send"></i> Submit Application
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}

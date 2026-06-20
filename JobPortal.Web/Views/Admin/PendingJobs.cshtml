@@ -1,0 +1,119 @@
+﻿@model IEnumerable<JobPortal.Application.DTOs.Job.JobResponseDto>
+
+@{
+    ViewData["Title"] = "Pending Jobs";
+}
+
+<div class="container">
+    <h2 class="mb-4"><i class="bi bi-clock-history"></i> Pending Jobs Review</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover" id="pendingJobsTable">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                                <th>Posted Date</th>
+                                <th>Deadline</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var job in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id" target="_blank">
+                                            @job.Title
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <strong>@job.CompanyName</strong>
+                                    </td>
+                                    <td>@job.CategoryName</td>
+                                    <td>@job.Location</td>
+                                    <td>@job.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (job.Deadline > DateTime.UtcNow)
+                                        {
+                                            <span class="text-success">@job.Deadline.ToString("MMM dd, yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Expired</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <form asp-action="ApproveJob" asp-route-id="@job.Id" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-success"
+                                                        onclick="return confirm('Approve this job?')">
+                                                    <i class="bi bi-check-circle"></i> Approve
+                                                </button>
+                                            </form>
+                                            <form asp-action="RejectJob" asp-route-id="@job.Id" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-danger"
+                                                        onclick="return confirm('Reject this job?')">
+                                                    <i class="bi bi-x-circle"></i> Reject
+                                                </button>
+                                            </form>
+                                            <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id"
+                                               class="btn btn-info" target="_blank">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-check-circle display-1 text-success"></i>
+                    <h4 class="mt-3">No Pending Jobs</h4>
+                    <p class="text-muted">All jobs have been reviewed and approved.</p>
+                    <a asp-action="Dashboard" class="btn btn-primary">
+                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#pendingJobsTable').DataTable({
+                order: [[4, 'desc']],
+                pageLength: 10
+            });
+        });
+    </script>
+}

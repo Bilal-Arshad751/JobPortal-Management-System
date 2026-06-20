@@ -1,0 +1,93 @@
+﻿@model IEnumerable<JobPortal.Application.DTOs.Application.ApplicationResponseDto>
+
+@{
+    ViewData["Title"] = "My Applications";
+    var count = Model?.Count() ?? 0;
+}
+
+<div class="container">
+    <h2><i class="bi bi-briefcase"></i> My Applications</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (count > 0)
+    {
+        <div class="table-responsive">
+            <table class="table table-hover" id="applicationsTable">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Expected Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var app in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@app.JobId">
+                                    @app.JobTitle
+                                </a>
+                            </td>
+                            <td>@app.CompanyName</td>
+                            <td>@app.AppliedDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <span class="badge @(app.Status == "Pending" ? "bg-warning" :
+                                                                                         app.Status == "Reviewed" ? "bg-info" :
+                                                                                         app.Status == "Shortlisted" ? "bg-success" :
+                                                                                         app.Status == "Rejected" ? "bg-danger" : "bg-secondary")">
+                            @app.Status
+                        </span>
+                    </td>
+                    <td>@app.ExpectedSalary.ToString("N0") PKR</td>
+                    <td>
+                        @if (app.Status == "Pending")
+                                {
+                                    <button class="btn btn-danger btn-sm" onclick="withdrawApplication(@app.Id)">
+                                        <i class="bi bi-x-circle"></i> Withdraw
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h4>No Applications Yet</h4>
+            <p class="text-muted">You haven't applied to any jobs yet.</p>
+            <a asp-controller="Home" asp-action="Jobs" class="btn btn-primary">
+                <i class="bi bi-search"></i> Browse Jobs
+            </a>
+        </div>
+    }
+</div>
+
+<script>
+    function withdrawApplication(id) {
+        if (confirm('Are you sure you want to withdraw this application?')) {
+            $.post('@Url.Action("Withdraw", "Job")', { applicationId: id }, function(data) {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    }
+</script>

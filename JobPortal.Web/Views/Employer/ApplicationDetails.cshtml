@@ -1,0 +1,162 @@
+﻿@model JobPortal.Application.DTOs.Application.ApplicationResponseDto
+
+@{
+    ViewData["Title"] = "Application Details";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-file-earmark-person"></i> Application Details</h4>
+                </div>
+                <div class="card-body">
+
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+
+                    <!-- Job Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-briefcase"></i> Job</h5>
+                            <p><strong>Position:</strong> @Model.JobTitle</p>
+                            <p><strong>Company:</strong> @Model.CompanyName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-calendar"></i> Application</h5>
+                            <p><strong>Applied Date:</strong> @Model.AppliedDate.ToString("MMM dd, yyyy")</p>
+                            <p><strong>Expected Salary:</strong> @Model.ExpectedSalary.ToString("N0") PKR</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="badge @(Model.Status == "Pending" ? "bg-warning" :
+                                                                                         Model.Status == "Reviewed" ? "bg-info" :
+                                                                                         Model.Status == "Shortlisted" ? "bg-success" :
+                                                                                         Model.Status == "Rejected" ? "bg-danger" : "bg-secondary")">
+                                    @Model.Status
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Candidate Info -->
+                    <h4><i class="bi bi-person"></i> Candidate Profile</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Name:</strong> @Model.CandidateName</p>
+                            <p><strong>Email:</strong> @Model.CandidateEmail</p>
+                            @if (!string.IsNullOrEmpty(Model.CandidatePhone))
+                            {
+                                <p><strong>Phone:</strong> @Model.CandidatePhone</p>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.CandidateLocation))
+                            {
+                                <p><strong>Location:</strong> @Model.CandidateLocation</p>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            @if (!string.IsNullOrEmpty(Model.CandidateResume))
+                            {
+                                <div class="alert alert-success">
+                                    <i class="bi bi-file-earmark-pdf"></i>
+                                    <strong>Resume:</strong>
+                                    <a href="@Model.CandidateResume" target="_blank" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-download"></i> Download Resume
+                                    </a>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> No resume uploaded
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.CoverLetter))
+                    {
+                        <div class="mb-3">
+                            <h5><i class="bi bi-envelope"></i> Cover Letter</h5>
+                            <div class="border p-3 bg-light">
+                                @Model.CoverLetter
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CandidateSkills))
+                    {
+                        <div class="mb-3">
+                            <h5><i class="bi bi-tools"></i> Skills</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var skill in Model.CandidateSkills.Split(','))
+                                {
+                                    <span class="badge bg-primary">@skill.Trim()</span>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CandidateExperience))
+                    {
+                        <div class="mb-3">
+                            <h5><i class="bi bi-briefcase"></i> Experience</h5>
+                            <p>@Model.CandidateExperience</p>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CandidateEducation))
+                    {
+                        <div class="mb-3">
+                            <h5><i class="bi bi-mortarboard"></i> Education</h5>
+                            <p>@Model.CandidateEducation</p>
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- Status Update -->
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5><i class="bi bi-pencil"></i> Update Status</h5>
+                            <form asp-action="UpdateApplicationStatus" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="applicationId" value="@Model.Id" />
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <select name="status" class="form-select">
+                                            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                                            <option value="Reviewed" selected="@(Model.Status == "Reviewed")">Reviewed</option>
+                                            <option value="Shortlisted" selected="@(Model.Status == "Shortlisted")">Shortlisted</option>
+                                            <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
+                                            <option value="Hired" selected="@(Model.Status == "Hired")">Hired</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="bi bi-save"></i> Update Status
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-action="Applications" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Applications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

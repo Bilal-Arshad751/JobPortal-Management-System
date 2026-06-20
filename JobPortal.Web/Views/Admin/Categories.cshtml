@@ -1,0 +1,110 @@
+﻿@model IEnumerable<JobPortal.Domain.Entities.Category>
+
+@{
+    ViewData["Title"] = "Categories Management";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-tags"></i> Categories Management</h2>
+        <a asp-action="CreateCategory" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Category
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow">
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover" id="categoriesTable">
+                        <thead>
+                            <tr>
+                                <th>Icon</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Jobs Count</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(category.Icon))
+                                        {
+                                            <i class="@category.Icon fs-4"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-tag fs-4 text-muted"></i>
+                                        }
+                                    </td>
+                                    <td><strong>@category.Name</strong></td>
+                                    <td>@category.Description</td>
+                                    <td>
+                                        <span class="badge bg-primary">@(category.Jobs?.Count ?? 0)</span>
+                                    </td>
+                                    <td>@category.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="EditCategory" asp-route-id="@category.Id" class="btn btn-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-action="DeleteCategory" asp-route-id="@category.Id" method="post"
+                                                  style="display:inline;" onsubmit="return confirm('Delete this category?')">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-tags display-1 text-muted"></i>
+                    <h4>No Categories</h4>
+                    <p class="text-muted">Start by adding your first category.</p>
+                    <a asp-action="CreateCategory" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add Category
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#categoriesTable').DataTable({
+                order: [[4, 'desc']],
+                pageLength: 10
+            });
+        });
+    </script>
+}

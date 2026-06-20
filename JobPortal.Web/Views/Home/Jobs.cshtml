@@ -1,0 +1,66 @@
+﻿@model IEnumerable<JobPortal.Application.DTOs.Job.JobResponseDto>
+
+@{
+    ViewData["Title"] = "Jobs";
+}
+
+<div class="container">
+    <h2>Jobs</h2>
+
+    <!-- Search Form -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" name="searchTerm" class="form-control" placeholder="Search jobs..." value="@ViewBag.SearchTerm" />
+        </div>
+        <div class="col-md-3">
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var category in ViewBag.Categories)
+                {
+                    <option value="@category.Id" selected="@(ViewBag.SelectedCategory == category.Id)">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <input type="text" name="location" class="form-control" placeholder="Location..." value="@ViewBag.Location" />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+        </div>
+    </form>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            @foreach (var job in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <!-- ✅ YEH LINK SAHI HAI -->
+                                <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id" class="text-decoration-none">
+                                    @job.Title
+                                </a>
+                            </h5>
+                            <p class="text-muted"><i class="bi bi-building"></i> @job.CompanyName</p>
+                            <p><i class="bi bi-geo-alt"></i> @job.Location</p>
+                            <p><i class="bi bi-cash"></i> @job.SalaryRange</p>
+                            <a asp-controller="Home" asp-action="JobDetails" asp-route-id="@job.Id" class="btn btn-primary btn-sm">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h4>No Jobs Found</h4>
+            <p class="text-muted">Try adjusting your search criteria</p>
+        </div>
+    }
+</div>
